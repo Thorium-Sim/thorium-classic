@@ -67,3 +67,4 @@ import "./advancedNavigationAndAstrometrics";
 import "./aegis";
 import "./advancedTraining";
 import "./fabrication";
+import "./aiMessage";

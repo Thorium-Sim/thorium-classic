@@ -1,3 +1,4 @@
+export {default as AICrewConfig} from "./AICrewConfig";
 export {default as FlightConfig} from "./FlightConfig";
 export {default as FlightDirector} from "./FlightDirector";
 export {default as MissionConfig} from "./MissionConfig";

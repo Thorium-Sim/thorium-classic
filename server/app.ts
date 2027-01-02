@@ -97,6 +97,11 @@ class Events extends EventEmitter {
   googleSheetsTokens: any = {};
   httpOnly: boolean = false;
   port: number = process.env.NODE_ENV === "production" ? 4444 : 3001;
+  aiCrewEnabled: boolean = false;
+  ollamaConfig: {url: string; model: string} = {
+    url: "http://localhost:11434",
+    model: "llama3.2",
+  };
 
   events: any[] = [];
   mutations: {[key: string]: Function} = {};

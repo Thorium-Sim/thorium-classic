@@ -4,6 +4,7 @@ import uuid from "uuid";
 import TacticalMapCore from "../components/views/TacticalMap";
 import DebugList from "./DebugList";
 import {
+  AICrewConfig,
   SetConfig,
   MissionConfig,
   SimulatorConfig,
@@ -108,6 +109,7 @@ const Config = () => {
           <Route path="survey" element={<SurveyForms />} />
           <Route path="keyboard" element={<Keyboards />} />
           <Route path="settings" element={<Settings />} />
+          <Route path="ai" element={<AICrewConfig />} />
           <Route path="flightSets/*" element={<FlightSets />} />
           <Route path="tasks/*" element={<Tasks />}></Route>
           <Route path="macros" element={<Macros />} />

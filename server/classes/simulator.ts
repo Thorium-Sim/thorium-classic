@@ -67,6 +67,17 @@ export default class Simulator {
   fabricationEnabled: boolean;
   // Maximum simultaneous fabrication jobs; 0 means unlimited
   fabricationJobLimit: number;
+  // AI Crew config. Keyed by station name. Defaults to {} so
+  // existing snapshots load cleanly with AI disabled on every station.
+  aiStations: {
+    [station: string]: {
+      enabled: boolean;
+      systemPrompt: string;
+      takenOver: boolean;
+      autonomousMode: boolean;
+      fallbackResponses: string[];
+    };
+  };
 
   constructor(params: Partial<Simulator> = {}, newlyCreated: boolean = false) {
     this.id = params.id || uuid.v4();
@@ -100,6 +111,8 @@ export default class Simulator {
     this.bridgeOfficerMessaging = params.bridgeOfficerMessaging ?? true;
     this.fabricationEnabled = params.fabricationEnabled ?? true;
     this.fabricationJobLimit = params.fabricationJobLimit || 0;
+    // Safe default: existing snapshots without aiStations load with AI disabled everywhere
+    this.aiStations = params.aiStations ?? {};
     this.teams = [];
     this.training = params.training || false;
     this.ship = new Ship({...params.ship}, newlyCreated);

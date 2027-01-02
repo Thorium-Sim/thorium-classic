@@ -131,6 +131,7 @@ const Astrometrics = React.lazy(() => import("./AdvancedNavAndAstrometrics/Astro
 const Aegis = React.lazy(() => import("./Aegis"));
 const Fabrication = React.lazy(() => import("./Fabrication"));
 // Cores
+const AICrewCore = React.lazy(() => import("./AICrewCore"));
 const EngineControlCore = React.lazy(() => import("./EngineControl/core"));
 const TransporterCore = React.lazy(() => import("./Transporters/core"));
 const SensorsGridCore = React.lazy(() => import("./Sensors/gridCore"));
@@ -553,7 +554,8 @@ export const Cores = {
   AstrometricsCore,
   AegisCore,
   AdvancedTrainingCore,
-  FabricationCore
+  FabricationCore,
+  AICrewCore,
 };
 
 export default Views;

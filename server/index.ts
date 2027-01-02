@@ -17,6 +17,13 @@ const Classes: {[index: string]: any} = {
 Promise.resolve()
   .then(() => init())
   .then(() => App.init(Classes))
+  .then(() => {
+    if (App.aiCrewEnabled) {
+      console.info(`[AI Crew] enabled — Ollama: ${App.ollamaConfig.url}  model: ${App.ollamaConfig.model}`);
+    } else {
+      console.info("[AI Crew] disabled — enable at Settings > AI Crew");
+    }
+  })
   .then(() => broadcast(App.port, App.httpOnly))
   .then(() => express())
   .then(server => clientServer(server))

@@ -36,6 +36,7 @@ import {
   FaSlidersH,
   FaLightbulb,
   FaRegStar,
+  FaUserAstronaut,
 } from "react-icons/fa";
 import { AiOutlineFieldBinary } from "react-icons/ai";
 
@@ -163,6 +164,11 @@ const links: (NavLinkI | null)[] = [
     name: "Settings",
     icon: FaCog,
     link: "/config/settings",
+  },
+  {
+    name: "AI Crew",
+    icon: FaUserAstronaut,
+    link: "/config/ai",
   },
   process.env.NODE_ENV !== "production"
     ? {

@@ -82,6 +82,7 @@ import taskFlowTypeDefs from "./taskFlow";
 import firebaseConnectionTypeDefs from './firebase'
 import flightSetsTypeDefs from "./flightSets";
 import advancedTrainingTypeDefs from "./advancedTraining";
+import aiMessagesTypeDefs from "./aiMessages";
 export * from "./universe/components";
 
 export const actions = actionsTypeDefs;
@@ -168,3 +169,4 @@ export const universe = universeTypeDefs;
 export const dmx = dmxTypeDefs;
 export const taskFlow = taskFlowTypeDefs;
 export const advancedTraining = advancedTrainingTypeDefs;
+export const aiMessages = aiMessagesTypeDefs;

@@ -3,7 +3,6 @@ import {gql, withFilter} from "apollo-server-express";
 import {pubsub} from "../helpers/subscriptionManager";
 import GraphQLClient from "../helpers/graphqlClient";
 import request from "request";
-import fetch from "node-fetch";
 import uuid from "uuid";
 import {capitalCase} from "change-case";
 
@@ -22,6 +21,17 @@ let spaceEdventuresTimeout = 0;
 // We define a schema that encompasses all of the types
 // necessary for the functionality in this file.
 const schema = gql`
+  type OllamaConfig {
+    url: String!
+    model: String!
+  }
+
+  type OllamaConnectionStatus {
+    connected: Boolean!
+    model: String
+    error: String
+  }
+
   type Thorium {
     thoriumId: String
     doTrack: Boolean
@@ -31,6 +41,8 @@ const schema = gql`
     spaceEdventuresCenter: SpaceEdventuresCenter
     port: Int
     httpOnly: Boolean
+    aiCrewEnabled: Boolean!
+    ollamaConfig: OllamaConfig!
   }
 
   type SpaceEdventuresCenter {
@@ -56,6 +68,7 @@ const schema = gql`
   }
   extend type Query {
     thorium: Thorium
+    testOllamaConnection: OllamaConnectionStatus
   }
   extend type Mutation {
     setTrackingPreference(pref: Boolean!): String
@@ -105,6 +118,9 @@ const schema = gql`
 
     clockSync(clientId: ID!): String
 
+    setAICrewEnabled(enabled: Boolean!): String
+    updateOllamaConfig(url: String, model: String): String
+
     addIssue(
       title: String!
       body: String!
@@ -141,6 +157,8 @@ const badgeAssign = (
 
 const resolver = {
   Thorium: {
+    aiCrewEnabled: () => !!App.aiCrewEnabled,
+    ollamaConfig: () => App.ollamaConfig ?? {url: "http://localhost:11434", model: "llama3.2"},
     spaceEdventuresCenter: () => {
       // Simple timeout based caching
       if (
@@ -190,8 +208,35 @@ const resolver = {
     thorium(root) {
       return App;
     },
+    testOllamaConnection: async () => {
+      const url = App.ollamaConfig?.url ?? "http://localhost:11434";
+      const model = App.ollamaConfig?.model ?? "llama3.2";
+      try {
+        const res = await fetch(`${url}/api/tags`, {signal: AbortSignal.timeout(5000)});
+        if (!res.ok) return {connected: false, error: `HTTP ${res.status}`};
+        const data = await res.json() as any;
+        const found = (data?.models ?? []).find((m: any) => m.name?.startsWith(model));
+        return {connected: true, model: found?.name ?? model};
+      } catch (err: any) {
+        return {connected: false, error: err?.message ?? "Connection failed"};
+      }
+    },
   },
   Mutation: {
+    setAICrewEnabled: (rootValue, {enabled}) => {
+      App.aiCrewEnabled = enabled;
+      pubsub.publish("thoriumUpdate", App);
+      return enabled ? "AI Crew enabled" : "AI Crew disabled";
+    },
+
+    updateOllamaConfig: (rootValue, {url, model}) => {
+      if (!App.ollamaConfig) App.ollamaConfig = {url: "http://localhost:11434", model: "llama3.2"};
+      if (url !== undefined) App.ollamaConfig.url = url;
+      if (model !== undefined) App.ollamaConfig.model = model;
+      pubsub.publish("thoriumUpdate", App);
+      return "Ollama config updated";
+    },
+
     setTrackingPreference: (rootValue, {pref}) => {
       App.doTrack = pref;
       App.askedToTrack = true;
@@ -352,7 +397,7 @@ const resolver = {
         body: JSON.stringify(payload),
       })
         .then(res => res.json())
-        .then(res => {
+        .then((res: any) => {
           if (!res.content || !res.content.html_url) return null;
           return res.content.html_url + "?raw=true";
         })
